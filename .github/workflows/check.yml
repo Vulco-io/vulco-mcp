@@ -19,8 +19,8 @@ jobs:
         node: [20, 22, 24]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
       - run: node --test
@@ -36,8 +36,8 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 20
       - name: Start it the way an assistant does and ask about one website
@@ -46,6 +46,6 @@ jobs:
             '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"1"}}}' \
             '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
             '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"vulco_check_website","arguments":{"website":"vulco.io"}}}' > ask.txt
-          npx --yes "github:${{ github.repository }}#${{ github.sha }}" < ask.txt | tee answer.txt
-          grep '"id":2' answer.txt | grep -i 'X25519MLKEM768'
+          node server.mjs < ask.txt | tee answer.txt
+          grep '"id":2' answer.txt | grep -F 'postQuantumKeyExchange\":true'
           ! grep '"isError":true' answer.txt
